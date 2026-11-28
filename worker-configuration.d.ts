@@ -3,7 +3,7 @@
 // Runtime types generated with workerd@1.20260903.1 2024-09-23 nodejs_compat
 interface __BaseEnv_CloudflareEnv {
 	DATABASE: D1Database;
-	NEXTAUTH_URL: "http://localhost:3000";
+	NEXTAUTH_URL: "https://capibridge.fyi";
 	NEXTAUTH_SECRET: "random-32-chars-minimum-length-required";
 	DATABASE_ID: string;
 	RESEND_API_KEY: string;

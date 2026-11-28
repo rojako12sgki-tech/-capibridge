@@ -1,17 +1,13 @@
-export default function TermsPage() {
+﻿export default function TermsPage() {
   return (
-    <main className="surface-grid flex min-h-screen flex-col px-4">
-      <header className="border-b border-slate-800 py-4">
-        <h1 className="text-xl font-bold text-white">Terms of service</h1>
-      </header>
-
-      <section className="mx-auto mt-8 w-full max-w-3xl">
-        <div className="glass-panel rounded-xl p-6">
-          <p className="text-sm leading-7 text-slate-300">
-            Terms of service content is coming soon.
-          </p>
-        </div>
-      </section>
-    </main>
+    <div className="min-h-screen bg-[#070709] text-zinc-100 font-sans p-8 max-w-4xl mx-auto space-y-6">
+      <h1 className="text-3xl font-bold font-mono">Terms of Service</h1>
+      <p className="text-zinc-400 text-sm leading-relaxed">
+        CapiBridge provides high-availability server-side webhook ingestion, HMAC validation, and client-side sanitized Meta Conversions API (CAPI) relaying.
+      </p>
+      <div className="p-4 bg-[#0e0e13] border border-[#1f1f28] rounded-lg text-xs font-mono text-zinc-400">
+        Zero-Data-Loss & Zero-PII Guarantee: Inbound webhooks are guaranteed delivery via full-jitter exponential backoff, while CAPI conversion events undergo strict in-memory SHA-256 sanitization before external relaying.
+      </div>
+    </div>
   );
 }

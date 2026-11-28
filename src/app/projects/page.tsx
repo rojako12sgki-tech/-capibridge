@@ -1,6 +1,6 @@
-import { readJson } from "@/lib/http/read-json";
-﻿"use client";
+"use client";
 
+import { readJson } from "@/lib/http/read-json";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -65,7 +65,7 @@ export default function ProjectsPage() {
           <Card className="bg-slate-900/50 border-slate-800">
             <CardContent className="py-16 text-center">
               <div className="mx-auto h-16 w-16 rounded-full bg-blue-500/20 flex items-center justify-center mb-4">
-                <span className="text-3xl">📁</span>
+                <span className="text-3xl">ðŸ“</span>
               </div>
               <h3 className="text-xl font-semibold text-white">No projects yet</h3>
               <p className="text-slate-400 mt-2">Create your first project to get started</p>

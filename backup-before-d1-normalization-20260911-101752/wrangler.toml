@@ -1,0 +1,32 @@
+name = "capibridge"
+main = ".open-next/worker.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+[dev]
+port = 3000
+
+[[d1_databases]]
+binding = "DATABASE"
+database_name = "capibridge-db"
+database_id = "d2792bf2-32f8-4ec9-9d09-0757406d09df"
+
+# Optional: R2 Bucket for storage
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "capibridge-storage"
+
+# Optional: KV Namespace for caching
+# [[kv_namespaces]]
+# binding = "CACHE_KV"
+# id = "xxxxxxxxxxxxxxxx"
+# preview_id = "yyyyyyyyyyyyyyyy"
+
+[vars]
+NODE_ENV = "development"
+BASE_URL = "https://capibridge.fyi"
+NEXTAUTH_URL = "https://capibridge.fyi"
+RESEND_API_KEY = "re_xxx"
+SESSION_SECRET = "random-32-chars-minimum-length-required"
+CSRF_SECRET = "random-32-chars-minimum-length-required"
+NEXTAUTH_SECRET = "random-32-chars-minimum-length-required"

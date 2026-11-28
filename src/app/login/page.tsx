@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.search.includes("registered=true")) {
+      setSuccess("Account created successfully. Please sign in.");
+    }
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -21,22 +28,30 @@ export default function LoginPage() {
     setError("");
 
     try {
-      const res = await fetch("/api/auth", {
+      // 1. Fetch CSRF token
+      const csrfRes = await fetch("/api/csrf");
+      const { token: csrfToken } = await csrfRes.json() as { token: string };
+
+      // 2. Submit login credentials
+      const res = await fetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": csrfToken
+        },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), password })
       });
 
       const data = await res.json() as Record<string, any>;
 
       if (res.ok) {
-        document.cookie = `session=${data.session.token}; path=/; max-age=${30 * 24 * 60 * 60}`;
-        router.push("/dashboard");
+        window.location.href = "/dashboard";
       } else {
-        setError(data.message || "Login failed");
+        const errorMsg = data.error?.message || data.error || data.message || "Invalid credentials";
+        setError(typeof errorMsg === "string" ? errorMsg : JSON.stringify(errorMsg));
       }
     } catch (err) {
-      setError("An error occurred");
+      setError("An error occurred during sign in. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -53,6 +68,11 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {success && (
+              <div className="rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-400 border border-emerald-500/20">
+                {success}
+              </div>
+            )}
             {error && (
               <div className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400 border border-red-500/20">
                 {error}

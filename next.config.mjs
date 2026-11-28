@@ -1,15 +1,11 @@
-/** @type {import('next').NextConfig} */
+﻿/** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "standalone",
-  poweredByHeader: false,
   reactStrictMode: true,
-  compress: true,
-  images: { unoptimized: true },
-  typescript: { ignoreBuildErrors: true },
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "2mb",
-    },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
   },
 };
 

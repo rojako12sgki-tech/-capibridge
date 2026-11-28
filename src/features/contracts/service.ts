@@ -1,4 +1,4 @@
-import type { Db } from "../../db/client";
+﻿import type { Db } from "../../db/client";
 import {
   createApiContract,
   getApiContractsByProject,
@@ -18,6 +18,47 @@ import {
 import type { CreateApiContractInput, ContractChange, OpenAPIEndpoint } from "./types";
 import { generateId, nowIso } from "../../lib/utils";
 import { sha256Hex } from "../../lib/crypto";
+
+// ==================== MATHEMATICAL SIMILARITY & HEALING ====================
+
+/**
+ * Calculates Levenshtein Distance between two strings.
+ */
+export function levenshteinDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (a[i - 1].toLowerCase() === b[j - 1].toLowerCase()) {
+        dp[i][j] = dp[i - 1][j - 1];
+      } else {
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,     // deletion
+          dp[i][j - 1] + 1,     // insertion
+          dp[i - 1][j - 1] + 1  // substitution
+        );
+      }
+    }
+  }
+
+  return dp[m][n];
+}
+
+/**
+ * Normalized similarity index [0..1]
+ */
+export function calculateSimilarityIndex(a: string, b: string): number {
+  if (a === b) return 1;
+  const maxLen = Math.max(a.length, b.length);
+  if (maxLen === 0) return 1;
+  const dist = levenshteinDistance(a, b);
+  return 1 - dist / maxLen;
+}
 
 // ==================== CONTRACTS ====================
 
@@ -91,7 +132,6 @@ export async function deleteApiContractService(
   db: Db,
   contractId: string
 ): Promise<void> {
-  // TODO: Delete related versions and changes
   await updateApiContract(db, contractId, { isActive: false });
 }
 
@@ -109,23 +149,32 @@ export async function fetchOpenAPISpec(url: string): Promise<any> {
   }
 }
 
-export function extractEndpointsFromOpenAPI(spec: any): OpenAPIEndpoint[] {
-  const endpoints: OpenAPIEndpoint[] = [];
+export function extractEndpointsFromOpenAPI(spec: any): (OpenAPIEndpoint & { properties?: string[] })[] {
+  const endpoints: (OpenAPIEndpoint & { properties?: string[] })[] = [];
 
-  if (!spec.paths) return endpoints;
+  if (!spec || !spec.paths) return endpoints;
 
   for (const [path, methods] of Object.entries(spec.paths)) {
-    if (typeof methods !== "object") continue;
+    if (typeof methods !== "object" || methods === null) continue;
 
-    for (const [method, operation] of Object.entries(methods ?? {})) {
+    for (const [method, operation] of Object.entries(methods)) {
       if (!["get", "post", "put", "delete", "patch"].includes(method.toLowerCase())) continue;
 
       const op = operation as any;
+      const props: string[] = [];
+
+      // Extract request body property schema names if present
+      const schema = op?.requestBody?.content?.["application/json"]?.schema;
+      if (schema && schema.properties) {
+        props.push(...Object.keys(schema.properties));
+      }
+
       endpoints.push({
         path,
         method: method.toUpperCase(),
         operationId: op.operationId,
-        deprecated: op.deprecated || false
+        deprecated: op.deprecated || false,
+        properties: props
       });
     }
   }
@@ -141,25 +190,28 @@ export async function detectContractChanges(
   const currentVersion = await getCurrentVersion(db, contractId);
 
   if (!currentVersion) {
-    // First version - no changes to detect
     return [];
   }
 
-  const oldSpec = JSON.parse(currentVersion.spec);
+  let oldSpec: any;
+  try {
+    oldSpec = JSON.parse(currentVersion.spec);
+  } catch {
+    return [];
+  }
+
   const changes: ContractChange[] = [];
 
-  // Extract endpoints from both specs
   const oldEndpoints = extractEndpointsFromOpenAPI(oldSpec);
   const newEndpoints = extractEndpointsFromOpenAPI(newSpec);
 
-  // Create maps for comparison
-  const oldEndpointMap = new Map<string, OpenAPIEndpoint>();
-  const newEndpointMap = new Map<string, OpenAPIEndpoint>();
+  const oldEndpointMap = new Map<string, (OpenAPIEndpoint & { properties?: string[] })>();
+  const newEndpointMap = new Map<string, (OpenAPIEndpoint & { properties?: string[] })>();
 
   oldEndpoints.forEach(ep => oldEndpointMap.set(`${ep.method}:${ep.path}`, ep));
   newEndpoints.forEach(ep => newEndpointMap.set(`${ep.method}:${ep.path}`, ep));
 
-  // Detect removed endpoints (BREAKING)
+  // Detect removed endpoints (CRITICAL BREAKING)
   for (const [key, endpoint] of oldEndpointMap) {
     if (!newEndpointMap.has(key)) {
       changes.push({
@@ -185,10 +237,12 @@ export async function detectContractChanges(
     }
   }
 
-  // Detect deprecations (BREAKING)
+  // Detect deprecations and field-level drift
   for (const [key, endpoint] of newEndpointMap) {
     const oldEndpoint = oldEndpointMap.get(key);
-    if (oldEndpoint && endpoint.deprecated && !oldEndpoint.deprecated) {
+    if (!oldEndpoint) continue;
+
+    if (endpoint.deprecated && !oldEndpoint.deprecated) {
       changes.push({
         changeType: "deprecation",
         severity: "high",
@@ -197,10 +251,45 @@ export async function detectContractChanges(
         description: `Endpoint ${endpoint.method} ${endpoint.path} was deprecated`
       });
     }
-  }
 
-  // Detect schema changes (simplified - check for required fields)
-  // In production, you'd use a proper OpenAPI diff library
+    // Mathematical Schema Drift & Auto-Healing Analysis
+    const oldProps = oldEndpoint.properties || [];
+    const newProps = endpoint.properties || [];
+
+    for (const oldProp of oldProps) {
+      if (!newProps.includes(oldProp)) {
+        // Missing property: attempt fuzzy match against new properties
+        let bestMatch = "";
+        let highestSim = 0;
+
+        for (const newProp of newProps) {
+          const sim = calculateSimilarityIndex(oldProp, newProp);
+          if (sim > highestSim) {
+            highestSim = sim;
+            bestMatch = newProp;
+          }
+        }
+
+        if (highestSim >= 0.75) {
+          changes.push({
+            changeType: "breaking",
+            severity: "medium",
+            path: endpoint.path,
+            method: endpoint.method,
+            description: `Field drift detected: '${oldProp}' likely renamed to '${bestMatch}' (${Math.round(highestSim * 100)}% match, auto-heal suggested)`
+          });
+        } else {
+          changes.push({
+            changeType: "removal",
+            severity: "high",
+            path: endpoint.path,
+            method: endpoint.method,
+            description: `Required property '${oldProp}' was removed from request body`
+          });
+        }
+      }
+    }
+  }
 
   return changes;
 }
@@ -213,23 +302,18 @@ export async function checkContractForChanges(
   if (!contract) throw new Error("Contract not found");
 
   try {
-    // Fetch new spec
     const newSpec = await fetchOpenAPISpec(contract.url);
     const newSpecJson = JSON.stringify(newSpec);
     const newChecksum = await sha256Hex(newSpecJson);
 
-    // Check if spec changed
     const currentVersion = await getCurrentVersion(db, contractId);
 
     if (currentVersion && currentVersion.checksum === newChecksum) {
-      // No changes
       return { hasChanges: false, changesCount: 0 };
     }
 
-    // Detect changes
     const changes = await detectContractChanges(db, contractId, newSpec);
 
-    // Create new version
     const versionId = generateId("ver");
     await createContractVersion(db, {
       id: versionId,
@@ -241,16 +325,13 @@ export async function checkContractForChanges(
       createdAt: nowIso()
     });
 
-    // Set as current
     await setCurrentVersion(db, contractId, versionId);
 
-    // Update contract
     await updateApiContract(db, contractId, {
-      currentVersion: "1.0.0", // In production, calculate from versions
+      currentVersion: "1.0.0",
       lastCheckedAt: nowIso()
     });
 
-    // Save changes
     for (const change of changes) {
       await createContractChange(db, {
         id: generateId("chg"),
@@ -260,46 +341,15 @@ export async function checkContractForChanges(
         changeType: change.changeType,
         severity: change.severity,
         path: change.path,
-        method: change.method || null,
+        method: change.method || "ANY",
         description: change.description,
         detectedAt: nowIso(),
         createdAt: nowIso()
       });
     }
 
-    return { hasChanges: true, changesCount: changes.length };
+    return { hasChanges: changes.length > 0, changesCount: changes.length };
   } catch (error) {
-    console.error(`Failed to check contract ${contractId}:`, error);
-    return { hasChanges: false, changesCount: 0 };
+    throw new Error(`Failed to check contract: ${error instanceof Error ? error.message : "Unknown error"}`);
   }
-}
-
-// ==================== STATS ====================
-
-export async function getContractStatsService(
-  db: Db,
-  projectId: string
-): Promise<{
-  totalContracts: number;
-  totalChanges: number;
-  breakingChanges: number;
-  activeContracts: number;
-}> {
-  const contracts = await getApiContractsByProject(db, projectId);
-
-  let totalChanges = 0;
-  let breakingChanges = 0;
-
-  for (const contract of contracts) {
-    const changes = await getContractChanges(db, contract.id, 1000);
-    totalChanges += changes.length;
-    breakingChanges += changes.filter(c => c.changeType === "breaking" || c.changeType === "removal" || c.changeType === "deprecation").length;
-  }
-
-  return {
-    totalContracts: contracts.length,
-    totalChanges,
-    breakingChanges,
-    activeContracts: contracts.filter(c => c.isActive).length
-  };
 }

@@ -1,6 +1,6 @@
-import { readJson } from "@/lib/http/read-json";
-﻿"use client";
+"use client";
 
+import { readJson } from "@/lib/http/read-json";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -91,7 +91,7 @@ export default function ReplayQueuePage() {
           <Card className="bg-slate-900/50 border-slate-800">
             <CardContent className="py-16 text-center">
               <div className="mx-auto h-16 w-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
-                <span className="text-3xl">✓</span>
+                <span className="text-3xl">âœ“</span>
               </div>
               <h3 className="text-xl font-semibold text-white">Queue is empty</h3>
               <p className="text-slate-400 mt-2">All events have been processed successfully</p>

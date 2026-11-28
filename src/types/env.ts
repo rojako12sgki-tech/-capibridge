@@ -1,4 +1,4 @@
-// Cloudflare Workers Types
+﻿// Cloudflare Workers Types
 export interface Env {
   DATABASE: D1Database;
   BUCKET?: R2Bucket;
@@ -6,6 +6,7 @@ export interface Env {
   NODE_ENV: string;
   BASE_URL: string;
   RESEND_API_KEY: string;
+  EMAIL_FROM?: string;
   SESSION_SECRET: string;
   CSRF_SECRET: string;
 }

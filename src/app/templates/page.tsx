@@ -1,6 +1,6 @@
-import { readJson } from "@/lib/http/read-json";
-﻿"use client";
+"use client";
 
+import { readJson } from "@/lib/http/read-json";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -105,8 +105,8 @@ export default function TemplatesPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-4 text-sm text-slate-400">
-                  <span>⏱️ {template.setupTime}</span>
-                  <span>🔗 {template.integrations.join(", ")}</span>
+                  <span>â±ï¸ {template.setupTime}</span>
+                  <span>ðŸ”— {template.integrations.join(", ")}</span>
                 </div>
 
                 <div>
@@ -114,7 +114,7 @@ export default function TemplatesPage() {
                   <ul className="space-y-1">
                     {template.features.slice(0, 3).map((feature, i) => (
                       <li key={i} className="text-sm text-slate-400 flex items-start gap-2">
-                        <span className="text-green-400">✓</span>
+                        <span className="text-green-400">âœ“</span>
                         {feature}
                       </li>
                     ))}
@@ -138,7 +138,7 @@ export default function TemplatesPage() {
           <Card className="bg-slate-900/50 border-slate-800">
             <CardContent className="py-16 text-center">
               <div className="mx-auto h-16 w-16 rounded-full bg-slate-500/20 flex items-center justify-center mb-4">
-                <span className="text-3xl">📋</span>
+                <span className="text-3xl">ðŸ“‹</span>
               </div>
               <h3 className="text-xl font-semibold text-white">No templates found</h3>
               <p className="text-slate-400 mt-2">Try selecting a different category</p>

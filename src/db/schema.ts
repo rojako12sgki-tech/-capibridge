@@ -2,7 +2,8 @@ import {
   sqliteTable,
   text,
   integer,
-  index
+  index,
+  uniqueIndex
 } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable(
@@ -112,8 +113,6 @@ export const auditLogs = sqliteTable(
   ]
 );
 
-// ==================== WEBHOOK TABLES ====================
-
 export const webhookEndpoints = sqliteTable(
   "webhook_endpoints",
   {
@@ -123,9 +122,9 @@ export const webhookEndpoints = sqliteTable(
     url: text("url").notNull(),
     secret: text("secret"),
     isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
-    headers: text("headers"), // JSON string
+    headers: text("headers"),
     retryCount: integer("retry_count").notNull().default(3),
-    timeout: integer("timeout").notNull().default(30), // seconds
+    timeout: integer("timeout").notNull().default(30),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull()
   },
@@ -141,10 +140,10 @@ export const webhookEvents = sqliteTable(
     id: text("id").primaryKey(),
     projectId: text("project_id").notNull(),
     endpointId: text("endpoint_id"),
-    source: text("source").notNull(), // e.g., "stripe", "github", "custom"
-    eventType: text("event_type").notNull(), // e.g., "payment.success", "push"
-    payload: text("payload").notNull(), // JSON string
-    signature: text("signature"), // HMAC signature
+    source: text("source").notNull(),
+    eventType: text("event_type").notNull(),
+    payload: text("payload").notNull(),
+    signature: text("signature"),
     status: text("status", {
       enum: ["pending", "processing", "delivered", "failed", "replayed"]
     })
@@ -155,7 +154,8 @@ export const webhookEvents = sqliteTable(
     nextRetryAt: text("next_retry_at"),
     errorMessage: text("error_message"),
     responseCode: integer("response_code"),
-    responseBody: text("response_body"), // JSON string
+    responseBody: text("response_body"),
+    durationMs: integer("duration_ms"),
     deliveredAt: text("delivered_at"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull()
@@ -166,7 +166,15 @@ export const webhookEvents = sqliteTable(
     index("webhook_events_status_idx").on(table.status),
     index("webhook_events_source_idx").on(table.source),
     index("webhook_events_created_idx").on(table.createdAt),
-    index("webhook_events_retry_idx").on(table.nextRetryAt)
+    index("webhook_events_retry_idx").on(table.nextRetryAt),
+    index("webhook_events_project_created_idx").on(
+      table.projectId,
+      table.createdAt
+    ),
+    index("webhook_events_status_created_idx").on(
+      table.status,
+      table.createdAt
+    )
   ]
 );
 
@@ -196,9 +204,6 @@ export const webhookReplayQueue = sqliteTable(
   ]
 );
 
-
-// ==================== NOTIFICATION TABLES ====================
-
 export const notifications = sqliteTable(
   "notifications",
   {
@@ -211,12 +216,12 @@ export const notifications = sqliteTable(
       .default("info"),
     title: text("title").notNull(),
     message: text("message").notNull(),
-    link: text("link"), // Optional link for the notification
-    metadata: text("metadata"), // JSON string
+    link: text("link"),
+    metadata: text("metadata"),
     isRead: integer("is_read", { mode: "boolean" }).notNull().default(false),
     readAt: text("read_at"),
     createdAt: text("created_at").notNull(),
-    expiresAt: text("expires_at") // Auto-expire old notifications
+    expiresAt: text("expires_at")
   },
   (table) => [
     index("notifications_user_idx").on(table.userId),
@@ -242,9 +247,6 @@ export const notificationPreferences = sqliteTable(
   (table) => [index("notification_preferences_user_idx").on(table.userId)]
 );
 
-
-// ==================== API MONITORING TABLES ====================
-
 export const apiEndpoints = sqliteTable(
   "api_endpoints",
   {
@@ -257,11 +259,11 @@ export const apiEndpoints = sqliteTable(
     })
       .notNull()
       .default("GET"),
-    checkInterval: integer("check_interval").notNull().default(300), // seconds
-    timeout: integer("timeout").notNull().default(30), // seconds
+    checkInterval: integer("check_interval").notNull().default(300),
+    timeout: integer("timeout").notNull().default(30),
     expectedStatusCode: integer("expected_status_code").default(200),
     isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
-    headers: text("headers"), // JSON string
+    headers: text("headers"),
     lastCheckedAt: text("last_checked_at"),
     lastStatus: text("last_status", {
       enum: ["up", "down", "degraded", "unknown"]
@@ -284,10 +286,10 @@ export const apiChecks = sqliteTable(
     id: text("id").primaryKey(),
     endpointId: text("endpoint_id").notNull(),
     statusCode: integer("status_code"),
-    responseTime: integer("response_time"), // milliseconds
+    responseTime: integer("response_time"),
     success: integer("success", { mode: "boolean" }).notNull(),
     errorMessage: text("error_message"),
-    responseBody: text("response_body"), // JSON string
+    responseBody: text("response_body"),
     checkedAt: text("checked_at").notNull(),
     createdAt: text("created_at").notNull()
   },
@@ -305,8 +307,7 @@ export const apiIncidents = sqliteTable(
     endpointId: text("endpoint_id").notNull(),
     type: text("type", {
       enum: ["downtime", "slow_response", "error_rate", "ssl_expiry"]
-    })
-      .notNull(),
+    }).notNull(),
     severity: text("severity", {
       enum: ["low", "medium", "high", "critical"]
     })
@@ -319,7 +320,7 @@ export const apiIncidents = sqliteTable(
       .default("open"),
     startedAt: text("started_at").notNull(),
     resolvedAt: text("resolved_at"),
-    duration: integer("duration"), // seconds
+    duration: integer("duration"),
     affectedChecks: integer("affected_checks").default(0),
     description: text("description"),
     createdAt: text("created_at").notNull(),
@@ -332,16 +333,13 @@ export const apiIncidents = sqliteTable(
   ]
 );
 
-
-// ==================== CONTRACT WATCH TABLES ====================
-
 export const apiContracts = sqliteTable(
   "api_contracts",
   {
     id: text("id").primaryKey(),
     projectId: text("project_id").notNull(),
     name: text("name").notNull(),
-    url: text("url").notNull(), // URL to OpenAPI spec
+    url: text("url").notNull(),
     specType: text("spec_type", {
       enum: ["openapi", "swagger", "graphql", "custom"]
     })
@@ -364,9 +362,9 @@ export const contractVersions = sqliteTable(
   {
     id: text("id").primaryKey(),
     contractId: text("contract_id").notNull(),
-    version: text("version").notNull(), // e.g., "1.0.0", "2.1.3"
-    spec: text("spec").notNull(), // Full OpenAPI spec as JSON string
-    checksum: text("checksum").notNull(), // SHA256 of spec
+    version: text("version").notNull(),
+    spec: text("spec").notNull(),
+    checksum: text("checksum").notNull(),
     isCurrent: integer("is_current", { mode: "boolean" }).notNull().default(false),
     createdAt: text("created_at").notNull()
   },
@@ -385,15 +383,14 @@ export const contractChanges = sqliteTable(
     toVersion: text("to_version").notNull(),
     changeType: text("change_type", {
       enum: ["breaking", "non_breaking", "addition", "deprecation", "removal"]
-    })
-      .notNull(),
+    }).notNull(),
     severity: text("severity", {
       enum: ["low", "medium", "high", "critical"]
     })
       .notNull()
       .default("medium"),
-    path: text("path").notNull(), // e.g., "/users/{id}", "User.email"
-    method: text("method"), // e.g., "GET", "POST", null for schema changes
+    path: text("path").notNull(),
+    method: text("method"),
     description: text("description").notNull(),
     detectedAt: text("detected_at").notNull(),
     createdAt: text("created_at").notNull()
@@ -403,5 +400,105 @@ export const contractChanges = sqliteTable(
     index("contract_changes_type_idx").on(table.changeType),
     index("contract_changes_severity_idx").on(table.severity),
     index("contract_changes_detected_idx").on(table.detectedAt)
+  ]
+);
+
+export const billingSubscriptions = sqliteTable(
+  "billing_subscriptions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    provider: text("provider").notNull().default("cloudpaya"),
+    providerSubscriptionId: text("provider_subscription_id"),
+    planId: text("plan_id").notNull(),
+    status: text("status", {
+      enum: [
+        "pending",
+        "active",
+        "past_due",
+        "grace_period",
+        "cancelled",
+        "read_only",
+        "expired"
+      ]
+    })
+      .notNull()
+      .default("pending"),
+    currentPeriodStart: text("current_period_start"),
+    currentPeriodEnd: text("current_period_end"),
+    cancelAtPeriodEnd: integer("cancel_at_period_end", {
+      mode: "boolean"
+    })
+      .notNull()
+      .default(false),
+    canceledAt: text("canceled_at"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull()
+  },
+  (table) => [
+    index("billing_subscriptions_user_idx").on(table.userId),
+    index("billing_subscriptions_status_idx").on(table.status),
+    index("billing_subscriptions_plan_idx").on(table.planId)
+  ]
+);
+
+export const billingPaymentOrders = sqliteTable(
+  "billing_payment_orders",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    provider: text("provider").notNull().default("cloudpaya"),
+    merchantTradeNo: text("merchant_trade_no").notNull(),
+    providerOrderId: text("provider_order_id"),
+    planId: text("plan_id").notNull(),
+    amount: text("amount").notNull(),
+    currency: text("currency").notNull().default("USDT"),
+    status: text("status").notNull().default("INITIAL"),
+    checkoutUrl: text("checkout_url"),
+    expiresAt: text("expires_at"),
+    paidAt: text("paid_at"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull()
+  },
+  (table) => [
+    uniqueIndex("billing_payment_orders_trade_idx").on(
+      table.merchantTradeNo
+    ),
+    index("billing_payment_orders_user_idx").on(table.userId),
+    index("billing_payment_orders_status_idx").on(table.status)
+  ]
+);
+
+export const billingPaymentEvents = sqliteTable(
+  "billing_payment_events",
+  {
+    id: text("id").primaryKey(),
+    provider: text("provider").notNull().default("cloudpaya"),
+    eventId: text("event_id").notNull(),
+    merchantTradeNo: text("merchant_trade_no"),
+    payload: text("payload").notNull(),
+    status: text("status").notNull().default("received"),
+    processedAt: text("processed_at"),
+    createdAt: text("created_at").notNull()
+  },
+  (table) => [
+    uniqueIndex("billing_payment_events_event_idx").on(table.eventId),
+    index("billing_payment_events_trade_idx").on(table.merchantTradeNo)
+  ]
+);
+export const passwordResetTokens = sqliteTable(
+  "password_reset_tokens",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: text("expires_at").notNull(),
+    usedAt: text("used_at"),
+    createdAt: text("created_at").notNull()
+  },
+  (table) => [
+    index("password_reset_tokens_user_idx").on(table.userId),
+    index("password_reset_tokens_expires_idx").on(table.expiresAt),
+    index("password_reset_tokens_used_idx").on(table.usedAt)
   ]
 );

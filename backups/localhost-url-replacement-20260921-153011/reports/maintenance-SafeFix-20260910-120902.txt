@@ -1,0 +1,569 @@
+﻿CAPIBRIDGE MAINTENANCE
+MODE: SafeFix
+PROJECT: C:\Users\rojak\OneDrive\Desktop\capibridge
+DATE: 09/10/2026 12:09:03
+BACKUP: C:\Users\rojak\OneDrive\Desktop\capibridge\backups\capibridge-20260910-120902
+
+==============================================================================
+1. PROJECT STRUCTURE
+==============================================================================
+[PASS] package.json found
+[PASS] src directory found
+Source files: 268
+SQL files: 11
+Test files: 9
+
+==============================================================================
+2. EMPTY FILES AND DIRECTORIES
+==============================================================================
+[WARN] Empty files found: 21
+EMPTY FILE: docs\billing.md
+EMPTY FILE: docs\project-rules.md
+EMPTY FILE: docs\referrals.md
+EMPTY FILE: docs\release-plan.md
+EMPTY FILE: docs\security.md
+EMPTY FILE: docs\api\authentication.md
+EMPTY FILE: docs\architecture\data-model.md
+EMPTY FILE: docs\architecture\overview.md
+EMPTY FILE: docs\architecture\rbac.md
+EMPTY FILE: docs\architecture\tenancy.md
+EMPTY FILE: docs\operations\deployment.md
+EMPTY FILE: docs\operations\incident-response.md
+EMPTY FILE: docs\product\phase-2-scope.md
+EMPTY FILE: docs\security\authentication.md
+EMPTY FILE: docs\security\data-retention.md
+EMPTY FILE: docs\security\session-management.md
+EMPTY FILE: tests\e2e\signup-login-flow.test.ts
+EMPTY FILE: tests\integration\auth.test.ts
+EMPTY FILE: tests\integration\workspace-isolation.test.ts
+EMPTY FILE: tests\unit\crypto.test.ts
+EMPTY FILE: tests\unit\slug.test.ts
+[WARN] Empty directories found: 13
+EMPTY DIRECTORY: apps
+EMPTY DIRECTORY: infra
+EMPTY DIRECTORY: packages
+EMPTY DIRECTORY: scripts
+EMPTY DIRECTORY: .wrangler\tmp\bundle-bbXMGG
+EMPTY DIRECTORY: .wrangler\tmp\dev-QWOROf
+EMPTY DIRECTORY: migrations\meta
+EMPTY DIRECTORY: public\brand
+EMPTY DIRECTORY: public\icons
+EMPTY DIRECTORY: public\images
+EMPTY DIRECTORY: src\hooks
+EMPTY DIRECTORY: src\styles
+EMPTY DIRECTORY: src\app\auth
+
+==============================================================================
+3. SIMILAR AND DUPLICATE FILENAMES
+==============================================================================
+[WARN] Duplicate filenames found: 15
+DUPLICATE NAME: metadata.sqlite
+  .wrangler\state\v3\cache\miniflare-CacheObject\metadata.sqlite
+  .wrangler\state\v3\d1\miniflare-D1DatabaseObject\metadata.sqlite
+  .wrangler\state\v3\kv\miniflare-KVNamespaceObject\metadata.sqlite
+  .wrangler\state\v3\observability\miniflare-wobs-trace-store\metadata.sqlite
+  .wrangler\state\v3\r2\miniflare-R2BucketObject\metadata.sqlite
+DUPLICATE NAME: metadata.sqlite-shm
+  .wrangler\state\v3\cache\miniflare-CacheObject\metadata.sqlite-shm
+  .wrangler\state\v3\d1\miniflare-D1DatabaseObject\metadata.sqlite-shm
+  .wrangler\state\v3\kv\miniflare-KVNamespaceObject\metadata.sqlite-shm
+  .wrangler\state\v3\observability\miniflare-wobs-trace-store\metadata.sqlite-shm
+  .wrangler\state\v3\r2\miniflare-R2BucketObject\metadata.sqlite-shm
+DUPLICATE NAME: metadata.sqlite-wal
+  .wrangler\state\v3\cache\miniflare-CacheObject\metadata.sqlite-wal
+  .wrangler\state\v3\d1\miniflare-D1DatabaseObject\metadata.sqlite-wal
+  .wrangler\state\v3\kv\miniflare-KVNamespaceObject\metadata.sqlite-wal
+  .wrangler\state\v3\observability\miniflare-wobs-trace-store\metadata.sqlite-wal
+  .wrangler\state\v3\r2\miniflare-R2BucketObject\metadata.sqlite-wal
+DUPLICATE NAME: authentication.md
+  docs\api\authentication.md
+  docs\security\authentication.md
+DUPLICATE NAME: config.ts
+  drizzle\config.ts
+  src\services\credits\config.ts
+DUPLICATE NAME: page.tsx
+  src\app\page.tsx
+  src\app\activity\page.tsx
+  src\app\admin\page.tsx
+  src\app\admin\abuse\page.tsx
+  src\app\admin\audit-logs\page.tsx
+  src\app\admin\credits\page.tsx
+  src\app\admin\feature-flags\page.tsx
+  src\app\admin\incidents\page.tsx
+  src\app\admin\notifications\page.tsx
+  src\app\admin\payments\page.tsx
+  src\app\admin\queues\page.tsx
+  src\app\admin\referrals\page.tsx
+  src\app\admin\subscriptions\page.tsx
+  src\app\admin\support\page.tsx
+  src\app\admin\system-health\page.tsx
+  src\app\admin\usage\page.tsx
+  src\app\admin\users\page.tsx
+  src\app\admin\webhook-events\page.tsx
+  src\app\admin\workspaces\page.tsx
+  src\app\alerts\page.tsx
+  src\app\analytics\page.tsx
+  src\app\api-monitoring\page.tsx
+  src\app\billing\page.tsx
+  src\app\contact\page.tsx
+  src\app\contract-watch\page.tsx
+  src\app\contract-watch\[id]\page.tsx
+  src\app\dashboard\page.tsx
+  src\app\docs\page.tsx
+  src\app\error\page.tsx
+  src\app\forgot-password\page.tsx
+  src\app\help\page.tsx
+  src\app\how-it-works\page.tsx
+  src\app\incidents\page.tsx
+  src\app\integrations\page.tsx
+  src\app\login\page.tsx
+  src\app\monitoring\page.tsx
+  src\app\notifications\page.tsx
+  src\app\onboarding\page.tsx
+  src\app\pricing\page.tsx
+  src\app\privacy\page.tsx
+  src\app\projects\page.tsx
+  src\app\referrals\page.tsx
+  src\app\replay-queue\page.tsx
+  src\app\reset-password\page.tsx
+  src\app\settings\page.tsx
+  src\app\settings\profile\page.tsx
+  src\app\settings\security\page.tsx
+  src\app\settings\sessions\page.tsx
+  src\app\signup\page.tsx
+  src\app\status\page.tsx
+  src\app\templates\page.tsx
+  src\app\terms\page.tsx
+  src\app\usage\page.tsx
+  src\app\verify-email\page.tsx
+  src\app\webhooks\page.tsx
+DUPLICATE NAME: route.ts
+  src\app\api\activity\route.ts
+  src\app\api\alerts\route.ts
+  src\app\api\analytics\route.ts
+  src\app\api\auth\route.ts
+  src\app\api\auth\forgot-password\route.ts
+  src\app\api\auth\login\route.ts
+  src\app\api\auth\logout\route.ts
+  src\app\api\auth\logout-all\route.ts
+  src\app\api\auth\reset-password\route.ts
+  src\app\api\auth\signup\route.ts
+  src\app\api\auth\verify-email\route.ts
+  src\app\api\billing\cancel\route.ts
+  src\app\api\billing\invoices\route.ts
+  src\app\api\billing\payment-methods\route.ts
+  src\app\api\billing\subscription\route.ts
+  src\app\api\billing\update\route.ts
+  src\app\api\contact\route.ts
+  src\app\api\contract-watch\route.ts
+  src\app\api\contracts\route.ts
+  src\app\api\contracts\[id]\route.ts
+  src\app\api\credits\add\route.ts
+  src\app\api\credits\balance\route.ts
+  src\app\api\credits\ledger\route.ts
+  src\app\api\csrf\route.ts
+  src\app\api\dashboard\route.ts
+  src\app\api\detect-changes\route.ts
+  src\app\api\health\route.ts
+  src\app\api\integrations\available\route.ts
+  src\app\api\integrations\connect\route.ts
+  src\app\api\integrations\disconnect\route.ts
+  src\app\api\integrations\stripe\route.ts
+  src\app\api\monitoring\endpoints\route.ts
+  src\app\api\notifications\route.ts
+  src\app\api\notifications\preferences\route.ts
+  src\app\api\notifications\test\route.ts
+  src\app\api\project\create\route.ts
+  src\app\api\referrals\link\route.ts
+  src\app\api\referrals\list\route.ts
+  src\app\api\referrals\stats\route.ts
+  src\app\api\replay\bulk\route.ts
+  src\app\api\replay\delete\route.ts
+  src\app\api\replay\export\route.ts
+  src\app\api\replay\queue\route.ts
+  src\app\api\replay\replay\route.ts
+  src\app\api\templates\activate\route.ts
+  src\app\api\templates\list\route.ts
+  src\app\api\user\profile\route.ts
+  src\app\api\webhooks\route.ts
+  src\app\api\webhooks\endpoints\route.ts
+  src\app\api\workspace\create\route.ts
+DUPLICATE NAME: client.ts
+  src\db\client.ts
+  src\lib\integrations\discord\client.ts
+  src\lib\integrations\email\client.ts
+  src\lib\integrations\github\client.ts
+  src\lib\integrations\slack\client.ts
+  src\lib\integrations\stripe\client.ts
+  src\lib\integrations\telegram\client.ts
+DUPLICATE NAME: service.ts
+  src\features\admin\service.ts
+  src\features\auth\service.ts
+  src\features\billing\service.ts
+  src\features\contracts\service.ts
+  src\features\monitoring\service.ts
+  src\features\notifications\service.ts
+  src\features\projects\service.ts
+  src\features\referrals\service.ts
+  src\features\webhooks\service.ts
+  src\features\workspaces\service.ts
+DUPLICATE NAME: types.ts
+  src\features\auth\types.ts
+  src\features\contracts\types.ts
+  src\features\monitoring\types.ts
+  src\features\notifications\types.ts
+  src\features\projects\types.ts
+  src\features\webhooks\types.ts
+  src\features\workspaces\types.ts
+  src\services\credits\types.ts
+DUPLICATE NAME: auth.ts
+  src\lib\auth.ts
+  src\lib\auth\auth.ts
+  src\lib\validation\auth.ts
+DUPLICATE NAME: crypto.ts
+  src\lib\crypto.ts
+  src\lib\security\crypto.ts
+DUPLICATE NAME: env.ts
+  src\lib\env.ts
+  src\types\env.ts
+DUPLICATE NAME: session.ts
+  src\lib\session.ts
+  src\lib\auth\session.ts
+DUPLICATE NAME: index.ts
+  src\lib\integrations\index.ts
+  src\types\index.ts
+[WARN] Possible similar-name collisions found: 18
+SIMILAR NAMES: env
+  .env.example
+  .env.local
+  src\lib\env.ts
+  src\types\env.ts
+SIMILAR NAMES: nextconfig
+  next.config.mjs
+  next.config.ts
+SIMILAR NAMES: opennextconfig
+  open-next.config.ts
+  .open-next\.build\open-next.config.mjs
+SIMILAR NAMES: tsconfig
+  tsconfig.json
+  tsconfig.tsbuildinfo
+SIMILAR NAMES: metadata
+  .wrangler\state\v3\cache\miniflare-CacheObject\metadata.sqlite
+  .wrangler\state\v3\cache\miniflare-CacheObject\metadata.sqlite-shm
+  .wrangler\state\v3\cache\miniflare-CacheObject\metadata.sqlite-wal
+  .wrangler\state\v3\d1\miniflare-D1DatabaseObject\metadata.sqlite
+  .wrangler\state\v3\d1\miniflare-D1DatabaseObject\metadata.sqlite-shm
+  .wrangler\state\v3\d1\miniflare-D1DatabaseObject\metadata.sqlite-wal
+  .wrangler\state\v3\kv\miniflare-KVNamespaceObject\metadata.sqlite
+  .wrangler\state\v3\kv\miniflare-KVNamespaceObject\metadata.sqlite-shm
+  .wrangler\state\v3\kv\miniflare-KVNamespaceObject\metadata.sqlite-wal
+  .wrangler\state\v3\observability\miniflare-wobs-trace-store\metadata.sqlite
+  .wrangler\state\v3\observability\miniflare-wobs-trace-store\metadata.sqlite-shm
+  .wrangler\state\v3\observability\miniflare-wobs-trace-store\metadata.sqlite-wal
+  .wrangler\state\v3\r2\miniflare-R2BucketObject\metadata.sqlite
+  .wrangler\state\v3\r2\miniflare-R2BucketObject\metadata.sqlite-shm
+  .wrangler\state\v3\r2\miniflare-R2BucketObject\metadata.sqlite-wal
+SIMILAR NAMES: 20f6c91ccc4df49c711ded2b23d26376eea68fc39ac31d0b328d3c8adbd846d4
+  .wrangler\state\v3\d1\miniflare-D1DatabaseObject\20f6c91ccc4df49c711ded2b23d26376eea68fc39ac31d0b328d3c8adbd846d4.sqlite
+  .wrangler\state\v3\d1\miniflare-D1DatabaseObject\20f6c91ccc4df49c711ded2b23d26376eea68fc39ac31d0b328d3c8adbd846d4.sqlite-shm
+  .wrangler\state\v3\d1\miniflare-D1DatabaseObject\20f6c91ccc4df49c711ded2b23d26376eea68fc39ac31d0b328d3c8adbd846d4.sqlite-wal
+SIMILAR NAMES: a590acd76969f996ec6e4b599c3c09f58c283a76f2d61392b5d3046caf557602
+  .wrangler\state\v3\observability\miniflare-wobs-trace-store\a590acd76969f996ec6e4b599c3c09f58c283a76f2d61392b5d3046caf557602.sqlite
+  .wrangler\state\v3\observability\miniflare-wobs-trace-store\a590acd76969f996ec6e4b599c3c09f58c283a76f2d61392b5d3046caf557602.sqlite-shm
+  .wrangler\state\v3\observability\miniflare-wobs-trace-store\a590acd76969f996ec6e4b599c3c09f58c283a76f2d61392b5d3046caf557602.sqlite-wal
+SIMILAR NAMES: authentication
+  docs\api\authentication.md
+  docs\security\authentication.md
+SIMILAR NAMES: config
+  drizzle\config.ts
+  src\services\credits\config.ts
+SIMILAR NAMES: page
+  src\app\page.tsx
+  src\app\activity\page.tsx
+  src\app\admin\page.tsx
+  src\app\admin\abuse\page.tsx
+  src\app\admin\audit-logs\page.tsx
+  src\app\admin\credits\page.tsx
+  src\app\admin\feature-flags\page.tsx
+  src\app\admin\incidents\page.tsx
+  src\app\admin\notifications\page.tsx
+  src\app\admin\payments\page.tsx
+  src\app\admin\queues\page.tsx
+  src\app\admin\referrals\page.tsx
+  src\app\admin\subscriptions\page.tsx
+  src\app\admin\support\page.tsx
+  src\app\admin\system-health\page.tsx
+  src\app\admin\usage\page.tsx
+  src\app\admin\users\page.tsx
+  src\app\admin\webhook-events\page.tsx
+  src\app\admin\workspaces\page.tsx
+  src\app\alerts\page.tsx
+  src\app\analytics\page.tsx
+  src\app\api-monitoring\page.tsx
+  src\app\billing\page.tsx
+  src\app\contact\page.tsx
+  src\app\contract-watch\page.tsx
+  src\app\contract-watch\[id]\page.tsx
+  src\app\dashboard\page.tsx
+  src\app\docs\page.tsx
+  src\app\error\page.tsx
+  src\app\forgot-password\page.tsx
+  src\app\help\page.tsx
+  src\app\how-it-works\page.tsx
+  src\app\incidents\page.tsx
+  src\app\integrations\page.tsx
+  src\app\login\page.tsx
+  src\app\monitoring\page.tsx
+  src\app\notifications\page.tsx
+  src\app\onboarding\page.tsx
+  src\app\pricing\page.tsx
+  src\app\privacy\page.tsx
+  src\app\projects\page.tsx
+  src\app\referrals\page.tsx
+  src\app\replay-queue\page.tsx
+  src\app\reset-password\page.tsx
+  src\app\settings\page.tsx
+  src\app\settings\profile\page.tsx
+  src\app\settings\security\page.tsx
+  src\app\settings\sessions\page.tsx
+  src\app\signup\page.tsx
+  src\app\status\page.tsx
+  src\app\templates\page.tsx
+  src\app\terms\page.tsx
+  src\app\usage\page.tsx
+  src\app\verify-email\page.tsx
+  src\app\webhooks\page.tsx
+SIMILAR NAMES: route
+  src\app\api\activity\route.ts
+  src\app\api\alerts\route.ts
+  src\app\api\analytics\route.ts
+  src\app\api\auth\route.ts
+  src\app\api\auth\forgot-password\route.ts
+  src\app\api\auth\login\route.ts
+  src\app\api\auth\logout\route.ts
+  src\app\api\auth\logout-all\route.ts
+  src\app\api\auth\reset-password\route.ts
+  src\app\api\auth\signup\route.ts
+  src\app\api\auth\verify-email\route.ts
+  src\app\api\billing\cancel\route.ts
+  src\app\api\billing\invoices\route.ts
+  src\app\api\billing\payment-methods\route.ts
+  src\app\api\billing\subscription\route.ts
+  src\app\api\billing\update\route.ts
+  src\app\api\contact\route.ts
+  src\app\api\contract-watch\route.ts
+  src\app\api\contracts\route.ts
+  src\app\api\contracts\[id]\route.ts
+  src\app\api\credits\add\route.ts
+  src\app\api\credits\balance\route.ts
+  src\app\api\credits\ledger\route.ts
+  src\app\api\csrf\route.ts
+  src\app\api\dashboard\route.ts
+  src\app\api\detect-changes\route.ts
+  src\app\api\health\route.ts
+  src\app\api\integrations\available\route.ts
+  src\app\api\integrations\connect\route.ts
+  src\app\api\integrations\disconnect\route.ts
+  src\app\api\integrations\stripe\route.ts
+  src\app\api\monitoring\endpoints\route.ts
+  src\app\api\notifications\route.ts
+  src\app\api\notifications\preferences\route.ts
+  src\app\api\notifications\test\route.ts
+  src\app\api\project\create\route.ts
+  src\app\api\referrals\link\route.ts
+  src\app\api\referrals\list\route.ts
+  src\app\api\referrals\stats\route.ts
+  src\app\api\replay\bulk\route.ts
+  src\app\api\replay\delete\route.ts
+  src\app\api\replay\export\route.ts
+  src\app\api\replay\queue\route.ts
+  src\app\api\replay\replay\route.ts
+  src\app\api\templates\activate\route.ts
+  src\app\api\templates\list\route.ts
+  src\app\api\user\profile\route.ts
+  src\app\api\webhooks\route.ts
+  src\app\api\webhooks\endpoints\route.ts
+  src\app\api\workspace\create\route.ts
+SIMILAR NAMES: client
+  src\db\client.ts
+  src\lib\integrations\discord\client.ts
+  src\lib\integrations\email\client.ts
+  src\lib\integrations\github\client.ts
+  src\lib\integrations\slack\client.ts
+  src\lib\integrations\stripe\client.ts
+  src\lib\integrations\telegram\client.ts
+SIMILAR NAMES: service
+  src\features\admin\service.ts
+  src\features\auth\service.ts
+  src\features\billing\service.ts
+  src\features\contracts\service.ts
+  src\features\monitoring\service.ts
+  src\features\notifications\service.ts
+  src\features\projects\service.ts
+  src\features\referrals\service.ts
+  src\features\webhooks\service.ts
+  src\features\workspaces\service.ts
+SIMILAR NAMES: types
+  src\features\auth\types.ts
+  src\features\contracts\types.ts
+  src\features\monitoring\types.ts
+  src\features\notifications\types.ts
+  src\features\projects\types.ts
+  src\features\webhooks\types.ts
+  src\features\workspaces\types.ts
+  src\services\credits\types.ts
+SIMILAR NAMES: auth
+  src\lib\auth.ts
+  src\lib\auth\auth.ts
+  src\lib\validation\auth.ts
+SIMILAR NAMES: crypto
+  src\lib\crypto.ts
+  src\lib\security\crypto.ts
+SIMILAR NAMES: session
+  src\lib\session.ts
+  src\lib\auth\session.ts
+SIMILAR NAMES: index
+  src\lib\integrations\index.ts
+  src\types\index.ts
+
+==============================================================================
+4. REQUIRED UI COMPONENTS
+==============================================================================
+[PASS] Button supports outline and size
+[PASS] Badge supports className
+
+==============================================================================
+5. KNOWN SAFE SOURCE FIXES
+==============================================================================
+[FIXED] src\lib\integrations\index.ts
+[FIXED] src\lib\infrastructure\queue-manager.ts
+[FIXED] src\workers\webhook-worker.ts
+[FIXED] src\services\billing\subscription-service.ts
+
+==============================================================================
+6. CLOUDFLARE TYPE CHECK
+==============================================================================
+[PASS] @cloudflare/workers-types is installed
+
+ Γ¢à∩╕Å wrangler 4.129.0
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+Generating project types...
+
+interface __BaseEnv_CloudflareEnv {
+	DATABASE: D1Database;
+	NEXTAUTH_URL: "http://localhost:3000";
+	NEXTAUTH_SECRET: "random-32-chars-minimum-length-required";
+	DATABASE_ID: string;
+	RESEND_API_KEY: string;
+	SESSION_SECRET: string;
+	CSRF_SECRET: string;
+	BASE_URL: string;
+	NODE_ENV: string;
+}
+declare namespace Cloudflare {
+	interface Env extends __BaseEnv_CloudflareEnv {}
+}
+interface CloudflareEnv extends __BaseEnv_CloudflareEnv {}
+
+Generating runtime types...
+
+Runtime types generated.
+
+
+Γ£¿ Types written to worker-configuration.d.ts
+
+≡ƒôû Read about runtime types
+https://developers.cloudflare.com/workers/languages/typescript/#generate-types
+≡ƒôú Remember to rerun 'wrangler types' after you change your wrangler.toml file.
+
+[PASS] Generate Cloudflare binding types
+
+==============================================================================
+7. ENVIRONMENT SAFETY
+==============================================================================
+[PASS] .env.local exists
+[PASS] .gitignore contains .env
+[PASS] .gitignore contains .env.local
+[PASS] .gitignore contains node_modules
+[PASS] .gitignore contains .next
+[WARN] .gitignore does not clearly contain reports
+[WARN] .gitignore does not clearly contain backups
+
+==============================================================================
+8. DUPLICATE MOCK AND LEGACY DATABASE REFERENCES
+==============================================================================
+[WARN] Legacy database references found: 27
+LEGACY DB: drizzle\config.ts:9: url: env.DATABASE_URL!
+LEGACY DB: src\app\api\activity\route.ts:5: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\alerts\route.ts:8: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\analytics\route.ts:4: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\auth\route.ts:10: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\contract-watch\route.ts:4: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\contracts\route.ts:8: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\contracts\[id]\route.ts:9: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\credits\balance\route.ts:4: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\credits\ledger\route.ts:5: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\dashboard\route.ts:5: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\detect-changes\route.ts:8: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\referrals\list\route.ts:5: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\referrals\stats\route.ts:4: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\replay\queue\route.ts:5: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\app\api\webhooks\route.ts:7: const IS_MOCK_MODE = !process.env.DATABASE_URL;
+LEGACY DB: src\lib\infrastructure\idempotency-handler.ts:6: import { db } from "@/lib/db";
+LEGACY DB: src\lib\infrastructure\queue-manager.ts:6: import { db } from "@/lib/db";
+LEGACY DB: src\lib\infrastructure\rate-limiter.ts:6: import { db } from "@/lib/db";
+LEGACY DB: src\services\billing\subscription-service.ts:6: import { db } from "@/lib/db";
+LEGACY DB: src\services\contract\validator.ts:6: import { db } from "@/lib/db";
+LEGACY DB: src\services\credits\ledger-service.ts:6: import { db } from "@/lib/db";
+LEGACY DB: src\workers\cleanup-worker.ts:6: import { db } from "@/lib/db";
+LEGACY DB: src\workers\monitor-worker.ts:6: import { db } from "@/lib/db";
+LEGACY DB: src\workers\notification-worker.ts:6: import { db } from "@/lib/db";
+LEGACY DB: src\workers\webhook-worker.ts:6: import { db } from "@/lib/db";
+LEGACY DB: tests\setup.ts:6: process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/capibridge_test';
+[PASS] No obvious mock or placeholder markers found
+
+==============================================================================
+9. IMPORT CHECK
+==============================================================================
+[WARN] Possible missing aliases: 11
+MISSING ALIAS: src\lib\infrastructure\idempotency-handler.ts:6 -> @/lib/db
+MISSING ALIAS: src\lib\infrastructure\queue-manager.ts:6 -> @/lib/db
+MISSING ALIAS: src\lib\infrastructure\rate-limiter.ts:6 -> @/lib/db
+MISSING ALIAS: src\services\billing\subscription-service.ts:6 -> @/lib/db
+MISSING ALIAS: src\services\contract\validator.ts:6 -> @/lib/db
+MISSING ALIAS: src\services\credits\ledger-service.ts:6 -> @/lib/db
+MISSING ALIAS: src\services\credits\ledger-service.ts:7 -> @/types/credits
+MISSING ALIAS: src\workers\cleanup-worker.ts:6 -> @/lib/db
+MISSING ALIAS: src\workers\monitor-worker.ts:6 -> @/lib/db
+MISSING ALIAS: src\workers\notification-worker.ts:6 -> @/lib/db
+MISSING ALIAS: src\workers\webhook-worker.ts:6 -> @/lib/db
+
+==============================================================================
+10. SQL AND MIGRATIONS
+==============================================================================
+[PASS] SQL files found: 11
+SQL: database\migrations\0002_projects_and_workspaces.sql
+SQL: database\migrations\0003_webhooks.sql
+SQL: database\migrations\0004_api_monitoring.sql
+SQL: database\migrations\0005_contract_watch.sql
+SQL: database\migrations\0006_incidents.sql
+SQL: database\migrations\0007_notifications.sql
+SQL: database\migrations\0008_billing_subscriptions.sql
+SQL: database\migrations\0009_credits_ledger.sql
+SQL: database\migrations\0010_activity_logs.sql
+SQL: drizzle\migrations\0000_initial.sql
+SQL: migrations\0001_capibridge_auth_and_workspaces.sql
+
+==============================================================================
+11. VERIFICATION
+==============================================================================
+
+==============================================================================
+12. FINAL RESULT
+==============================================================================
+Passed: 13
+Warnings: 8
+Failed: 0
+Changed: 4
+Report: C:\Users\rojak\OneDrive\Desktop\capibridge\reports\maintenance-SafeFix-20260910-120902.txt
+Backup: C:\Users\rojak\OneDrive\Desktop\capibridge\backups\capibridge-20260910-120902

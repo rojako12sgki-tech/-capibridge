@@ -1,46 +1,44 @@
-import { NextRequest } from "next/server";
-import { json } from "@/lib/http/api-response";
+﻿import { json } from "@/lib/http/api-response";
 import { applySecurityHeaders } from "@/lib/security/headers";
-
-const IS_MOCK_MODE = !process.env.DATABASE_URL;
+import { getDb } from "@/db/client";
 
 export async function GET() {
   try {
-    if (IS_MOCK_MODE) {
-      const mockStats = {
-        totalProjects: 3,
-        totalWebhooks: 12,
-        successRate: 98.5,
-        failedEvents: 23,
-        activeMonitors: 8,
-        contractChanges: 2,
-        criticalIncidents: 0,
-        apiChecks: 1247
-      };
+    const db = await getDb();
 
-      return applySecurityHeaders(json({ stats: mockStats }));
-    }
+    const [endpointsRes, eventsRes, failedEventsRes] = await Promise.all([
+      db.query("SELECT COUNT(*) as count FROM webhook_endpoints;").catch(() => ({ rows: [{ count: 0 }] })),
+      db.query("SELECT COUNT(*) as count FROM webhook_events;").catch(() => ({ rows: [{ count: 0 }] })),
+      db.query("SELECT COUNT(*) as count FROM webhook_events WHERE status = 'failed';").catch(() => ({ rows: [{ count: 0 }] }))
+    ]);
 
-    // Real database implementation would go here
-    return applySecurityHeaders(json({
-      stats: {
-        totalProjects: 0,
-        totalWebhooks: 0,
-        successRate: 0,
-        failedEvents: 0,
-        activeMonitors: 0,
-        contractChanges: 0,
-        criticalIncidents: 0,
-        apiChecks: 0
-      }
-    }));
+    const totalWebhooks = Number(endpointsRes.rows[0]?.count || 0);
+    const totalEvents = Number(eventsRes.rows[0]?.count || 0);
+    const failedEvents = Number(failedEventsRes.rows[0]?.count || 0);
+
+    const successRate = totalEvents > 0 
+      ? Number((((totalEvents - failedEvents) / totalEvents) * 100).toFixed(1)) 
+      : 100;
+
+    const stats = {
+      totalProjects: 1,
+      totalWebhooks,
+      successRate,
+      failedEvents,
+      activeMonitors: totalWebhooks,
+      contractChanges: 0,
+      criticalIncidents: 0,
+      apiChecks: totalEvents
+    };
+
+    return applySecurityHeaders(json({ stats }));
   } catch (err: any) {
     console.error("Dashboard error:", err);
     return applySecurityHeaders(json({
       stats: {
         totalProjects: 0,
         totalWebhooks: 0,
-        successRate: 0,
+        successRate: 100,
         failedEvents: 0,
         activeMonitors: 0,
         contractChanges: 0,

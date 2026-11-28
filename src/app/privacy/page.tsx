@@ -1,17 +1,10 @@
-export default function PrivacyPage() {
+﻿export default function PrivacyPage() {
   return (
-    <main className="surface-grid flex min-h-screen flex-col px-4">
-      <header className="border-b border-slate-800 py-4">
-        <h1 className="text-xl font-bold text-white">Privacy policy</h1>
-      </header>
-
-      <section className="mx-auto mt-8 w-full max-w-3xl">
-        <div className="glass-panel rounded-xl p-6">
-          <p className="text-sm leading-7 text-slate-300">
-            Privacy policy content is coming soon.
-          </p>
-        </div>
-      </section>
-    </main>
+    <div className="min-h-screen bg-[#070709] text-zinc-100 font-sans p-8 max-w-4xl mx-auto space-y-6">
+      <h1 className="text-3xl font-bold font-mono">Privacy Policy</h1>
+      <p className="text-zinc-400 text-sm leading-relaxed">
+        CapiBridge operates under a strict Zero-Permanent-Storage architecture. Payload headers and signatures are processed in volatile memory for routing, and personal identifiable parameters (such as email or phone numbers) are permanently hashed using SHA-256 protocols before being relayed to ad network APIs.
+      </p>
+    </div>
   );
 }

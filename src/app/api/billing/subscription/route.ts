@@ -1,41 +1,65 @@
-import { NextRequest } from "next/server";
-import { json } from "@/lib/http/api-response";
+﻿import { NextRequest } from "next/server";
+import { json, error } from "@/lib/http/api-response";
 import { applySecurityHeaders } from "@/lib/security/headers";
-import { StripeClient } from "@/lib/integrations/stripe/client";
+import { getDb } from "@/db/client";
+import { getCurrentAuthSession } from "@/lib/auth/auth";
+import { billingSubscriptions } from "@/db/schema";
+import { eq, desc } from "drizzle-orm";
 
-const IS_MOCK_MODE = !process.env.STRIPE_SECRET_KEY;
-
-const stripe = IS_MOCK_MODE ? null : new StripeClient({
-  secretKey: process.env.STRIPE_SECRET_KEY!,
-  webhookSecret: process.env.STRIPE_WEBHOOK_SECRET!,
-  publishableKey: process.env.STRIPE_PUBLISHABLE_KEY!,
-});
-
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    if (IS_MOCK_MODE) {
+    const db = await getDb();
+    const session = await getCurrentAuthSession(db);
+    if (!session) {
+      return applySecurityHeaders(error("Unauthorized", 401));
+    }
+
+    // جلب أحدث اشتراك للمستخدم من جدول billing_subscriptions
+    const subs = await db
+      .select()
+      .from(billingSubscriptions)
+      .where(eq(billingSubscriptions.userId, session.userId))
+      .orderBy(desc(billingSubscriptions.createdAt))
+      .limit(1);
+
+    const activeSub = subs[0];
+
+    if (!activeSub) {
+      // المستخدم على الخطة المجانية / الافتراضية
       return applySecurityHeaders(json({
         subscription: {
-          id: "sub_mock_123",
+          id: `free_${session.userId}`,
           status: "active",
           plan: {
-            id: "price_pro",
-            name: "Pro",
-            amount: 2900,
-            currency: "usd",
+            id: "plan_free",
+            name: "Free Developer",
+            amount: 0,
+            currency: "USDT",
             interval: "month"
           },
-          currentPeriodStart: Date.now(),
-          currentPeriodEnd: Date.now() + 30 * 24 * 60 * 60 * 1000,
+          currentPeriodStart: new Date().toISOString(),
+          currentPeriodEnd: null,
           cancelAtPeriodEnd: false
         }
       }));
     }
 
-    // Real implementation would fetch from database
-    return applySecurityHeaders(json({ subscription: null }));
+    return applySecurityHeaders(json({
+      subscription: {
+        id: activeSub.id,
+        status: activeSub.status,
+        plan: {
+          id: activeSub.planId,
+          name: activeSub.planId === "pro" ? "Pro Plan" : activeSub.planId,
+          currency: "USDT",
+          interval: "month"
+        },
+        currentPeriodStart: activeSub.currentPeriodStart,
+        currentPeriodEnd: activeSub.currentPeriodEnd,
+        cancelAtPeriodEnd: Boolean(activeSub.cancelAtPeriodEnd)
+      }
+    }));
   } catch (err: any) {
-    console.error("Billing subscription error:", err);
-    return applySecurityHeaders(json({ error: err.message }, 500));
+    return applySecurityHeaders(error(err?.message || "Failed to load subscription", 500));
   }
 }

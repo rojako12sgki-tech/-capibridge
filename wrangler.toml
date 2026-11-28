@@ -1,33 +1,90 @@
-name = "capibridge"
+﻿name = "capibridge"
 main = ".open-next/worker.js"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
 [dev]
 port = 3000
 
+# حزام الأمان العام (Default Production Settings)
+[vars]
+NODE_ENV = "production"
+BASE_URL = "https://capibridge.fyi"
+PAYMENT_PROVIDER = "cloudpaya"
+PAYMENT_CURRENCY = "USDT"
+PAYMENT_NETWORK = "usdt_bsc"
+EMAIL_FROM = "Capibridge <noreply@capibridge.fyi>"
+
 [[d1_databases]]
 binding = "DATABASE"
-database_name = "capibridge-db"
-database_id = "d2792bf2-32f8-4ec9-9d09-0757406d09df"
-migrations_dir = "drizzle/migrations"
+database_name = "capibridge-production-db"
+database_id = "28acfbb9-5561-428c-9ff3-be9e1a252f85"
+migrations_dir = "drizzle/production-migrations"
 
-# Optional: R2 Bucket for storage
-# [[r2_buckets]]
-# binding = "BUCKET"
-# bucket_name = "capibridge-storage"
+# ---------------------------------
+# Local Environment
+# ---------------------------------
+[env.local]
+name = "capibridge-local"
 
-# Optional: KV Namespace for caching
-# [[kv_namespaces]]
-# binding = "CACHE_KV"
-# id = "xxxxxxxxxxxxxxxx"
-# preview_id = "yyyyyyyyyyyyyyyy"
-
-[vars]
+[env.local.vars]
 NODE_ENV = "development"
 BASE_URL = "http://localhost:3000"
-NEXTAUTH_URL = "http://localhost:3000"
-RESEND_API_KEY = "re_xxx"
-SESSION_SECRET = "random-32-chars-minimum-length-required"
-CSRF_SECRET = "random-32-chars-minimum-length-required"
-NEXTAUTH_SECRET = "random-32-chars-minimum-length-required"
+PAYMENT_PROVIDER = "cloudpaya"
+PAYMENT_CURRENCY = "USDT"
+PAYMENT_NETWORK = "usdt_bsc"
+EMAIL_FROM = "Capibridge <noreply@capibridge.fyi>"
+
+[[env.local.d1_databases]]
+binding = "DATABASE"
+database_name = "capibridge-local-db"
+database_id = "f73fe2b2-b06a-4912-8d18-153fd7806689"
+migrations_dir = "drizzle/migrations"
+
+# ---------------------------------
+# Staging Environment
+# ---------------------------------
+[env.staging]
+name = "capibridge-staging"
+
+[env.staging.vars]
+NODE_ENV = "staging"
+BASE_URL = "https://staging.capibridge.fyi"
+PAYMENT_PROVIDER = "cloudpaya"
+PAYMENT_CURRENCY = "USDT"
+PAYMENT_NETWORK = "usdt_bsc"
+EMAIL_FROM = "Capibridge <noreply@capibridge.fyi>"
+
+[[env.staging.d1_databases]]
+binding = "DATABASE"
+database_name = "capibridge-staging-v3-db"
+database_id = "a6027a3c-59db-48a0-8a33-054a769e5179"
+migrations_dir = "drizzle/migrations"
+
+[env.staging.observability]
+enabled = true
+head_sampling_rate = 1
+
+# ---------------------------------
+# Production Environment
+# ---------------------------------
+[env.production]
+name = "capibridge"
+
+[env.production.vars]
+NODE_ENV = "production"
+BASE_URL = "https://capibridge.fyi"
+PAYMENT_PROVIDER = "cloudpaya"
+PAYMENT_CURRENCY = "USDT"
+PAYMENT_NETWORK = "usdt_bsc"
+EMAIL_FROM = "Capibridge <noreply@capibridge.fyi>"
+
+[[env.production.d1_databases]]
+binding = "DATABASE"
+database_name = "capibridge-production-db"
+database_id = "28acfbb9-5561-428c-9ff3-be9e1a252f85"
+migrations_dir = "drizzle/production-migrations"

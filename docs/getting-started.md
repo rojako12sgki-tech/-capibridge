@@ -47,7 +47,7 @@ npm run db:migrate
 npm run dev
 ```
 
-Open http://localhost:3000
+Open https://capibridge.fyi
 
 ## First Steps
 

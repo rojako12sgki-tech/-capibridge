@@ -1,0 +1,3 @@
+export const production = {"DATABASE_ID":"","RESEND_API_KEY":"re_xxx","SESSION_SECRET":"random-32-chars-change-me","CSRF_SECRET":"random-32-chars-change-me","BASE_URL":"http://localhost:3000","NODE_ENV":"development","ADMIN_EMAIL":"capibridgeowner@gmail.com","ADMIN_SECRET_KEY":"CapiBridge_Founder_2026_SecureKey!"};
+export const development = {"DATABASE_ID":"","RESEND_API_KEY":"re_xxx","SESSION_SECRET":"random-32-chars-change-me","CSRF_SECRET":"random-32-chars-change-me","BASE_URL":"http://localhost:3000","NODE_ENV":"development","ADMIN_EMAIL":"capibridgeowner@gmail.com","ADMIN_SECRET_KEY":"CapiBridge_Founder_2026_SecureKey!"};
+export const test = {};

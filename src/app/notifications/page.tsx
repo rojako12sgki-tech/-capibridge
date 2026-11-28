@@ -1,6 +1,6 @@
-import { readJson } from "@/lib/http/read-json";
-﻿"use client";
+"use client";
 
+import { readJson } from "@/lib/http/read-json";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -177,7 +177,7 @@ export default function NotificationsPage() {
                           href={notification.link}
                           className="mt-2 inline-block text-sm text-blue-400 hover:text-blue-300"
                         >
-                          View details →
+                          View details â†’
                         </a>
                       )}
                     </div>

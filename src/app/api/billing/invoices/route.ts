@@ -1,35 +1,38 @@
-import { NextRequest } from "next/server";
-import { json } from "@/lib/http/api-response";
+﻿import { NextRequest } from "next/server";
+import { json, error } from "@/lib/http/api-response";
 import { applySecurityHeaders } from "@/lib/security/headers";
+import { getDb } from "@/db/client";
+import { getCurrentAuthSession } from "@/lib/auth/auth";
+import { billingPaymentOrders } from "@/db/schema";
+import { eq, desc } from "drizzle-orm";
 
-const IS_MOCK_MODE = !process.env.STRIPE_SECRET_KEY;
-
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    if (IS_MOCK_MODE) {
-      const mockInvoices = [
-        {
-          id: "inv_1",
-          amount: 2900,
-          currency: "usd",
-          status: "paid",
-          created: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-          url: "https://invoice.stripe.com/i/mock1"
-        },
-        {
-          id: "inv_2",
-          amount: 2900,
-          currency: "usd",
-          status: "paid",
-          created: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
-          url: "https://invoice.stripe.com/i/mock2"
-        }
-      ];
-      return applySecurityHeaders(json({ invoices: mockInvoices }));
+    const db = await getDb();
+    const session = await getCurrentAuthSession(db);
+    if (!session) {
+      return applySecurityHeaders(error("Unauthorized", 401));
     }
 
-    return applySecurityHeaders(json({ invoices: [] }));
+    const orders = await db
+      .select()
+      .from(billingPaymentOrders)
+      .where(eq(billingPaymentOrders.userId, session.userId))
+      .orderBy(desc(billingPaymentOrders.createdAt))
+      .limit(50);
+
+    const invoices = orders.map((order: any) => ({
+      id: order.id,
+      amount: order.amount || 0,
+      currency: order.currency || "USDT",
+      status: order.status || "completed",
+      created: order.createdAt,
+      url: `/billing/orders/${order.id}`
+    }));
+
+    return applySecurityHeaders(json({ invoices }));
   } catch (err: any) {
-    return applySecurityHeaders(json({ error: err.message }, 500));
+    console.error("Invoices error:", err);
+    return applySecurityHeaders(json({ invoices: [] }));
   }
 }

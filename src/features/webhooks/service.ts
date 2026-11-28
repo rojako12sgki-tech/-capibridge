@@ -1,4 +1,4 @@
-import type { Db } from "../../db/client";
+﻿import type { Db } from "../../db/client";
 import {
   createWebhookEndpoint,
   getWebhookEndpointsByProject,
@@ -26,7 +26,23 @@ import type {
   ReplayWebhookInput
 } from "./types";
 import { generateId, nowIso } from "../../lib/utils";
+import { hmacSha256Hex } from "../../lib/crypto";
 
+// ==================== MATHEMATICAL BACKOFF ====================
+
+/**
+ * Calculates next retry delay using Full Jitter Exponential Backoff:
+ * delay = Math.random() * Math.min(maxDelay, baseDelay * (2 ** attempt))
+ */
+export function calculateBackoffDelayMs(
+  attempt: number,
+  baseDelaySec: number = 2,
+  maxDelaySec: number = 3600
+): number {
+  const exponentialCap = Math.min(maxDelaySec, baseDelaySec * Math.pow(2, attempt));
+  const jitteredDelaySec = Math.random() * exponentialCap;
+  return Math.max(1000, Math.floor(jitteredDelaySec * 1000));
+}
 
 // ==================== ENDPOINTS ====================
 
@@ -212,24 +228,26 @@ export async function processWebhookDelivery(
   const event = await getWebhookEventById(db, input.eventId);
   if (!event) throw new Error("Event not found");
 
+  const currentAttempts = (event.attempts || 0) + 1;
+
   // Update status to processing
   await updateWebhookEvent(db, input.eventId, {
     status: "processing",
-    attempts: event.attempts + 1,
+    attempts: currentAttempts,
     lastAttemptAt: nowIso()
   });
 
   try {
     const payload = JSON.parse(event.payload);
-    const headers: HeadersInit = {
+    const headers: Record<string, string> = {
       "Content-Type": "application/json",
       "User-Agent": "Capibridge-Webhook/1.0"
     };
 
-    // Add signature if secret exists
+    // Calculate RFC-compliant HMAC-SHA256 signature
     if (input.secret) {
-      const signature = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(event.payload + input.secret));
-      headers["X-Webhook-Signature"] = `sha256=${signature}`;
+      const signatureHex = await hmacSha256Hex(input.secret, event.payload);
+      headers["X-Webhook-Signature"] = `sha256=${signatureHex}`;
       headers["X-Webhook-Signature-Algorithm"] = "sha256";
     }
 
@@ -257,40 +275,37 @@ export async function processWebhookDelivery(
         status: "delivered",
         responseCode: response.status,
         responseBody: responseBody || null,
+        errorMessage: null,
         deliveredAt: nowIso()
       });
 
       return { success: true, responseCode: response.status };
     } else {
-      throw new Error(`HTTP ${response.status}: ${responseBody}`);
+      throw new Error(`HTTP ${response.status}: ${responseBody.slice(0, 500)}`);
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    const isTimeout = errorMessage.includes("timed out");
 
+    // Lookup endpoint settings for retry count limit
+    const endpoint = input.endpointId ? await getWebhookEndpointById(db, input.endpointId) : null;
+    const maxAttempts = endpoint ? endpoint.retryCount : 3;
 
-    // Create notification for failed delivery
-    const eventDetails = await getWebhookEventById(db, input.eventId);
-    if (eventDetails) {
-      // Get user ID from event (you may need to adjust this based on your schema)
-      const mockUserId = "mock_user_" + eventDetails.projectId;
-      // Notification service is unavailable in this module; delivery failure is logged below.
-      await Promise.resolve({
-        userId: mockUserId,
-        type: "error",
-        title: "Webhook Delivery Failed",
-        message: `Failed to deliver webhook event ${input.eventId}. Error: ${errorMessage}`,
-        link: "/webhooks",
-        metadata: { eventId: input.eventId, error: errorMessage }
-      });
-    }
+    if (currentAttempts < maxAttempts) {
+      // Apply Exponential Backoff with Jitter
+      const delayMs = calculateBackoffDelayMs(currentAttempts);
+      const nextRetryAt = new Date(Date.now() + delayMs).toISOString();
 
-    // Schedule retry if attempts < max
-    const updatedEvent = await getWebhookEventById(db, input.eventId);
-    if (updatedEvent && updatedEvent.attempts < 3) {
       await updateWebhookEvent(db, input.eventId, {
         status: "pending",
-        nextRetryAt: new Date(Date.now() + 5 * 60 * 1000).toISOString() // 5 minutes
+        errorMessage,
+        nextRetryAt
+      });
+    } else {
+      // Terminal failure
+      await updateWebhookEvent(db, input.eventId, {
+        status: "failed",
+        errorMessage: `Max retries (${maxAttempts}) exceeded. Last error: ${errorMessage}`,
+        nextRetryAt: null
       });
     }
 
@@ -329,61 +344,5 @@ export async function replayWebhookEvent(
     updatedAt: nowIso()
   });
 
-  // Update event status
-  await updateWebhookEvent(db, input.eventId, {
-    status: "replayed",
-    attempts: 0,
-    errorMessage: null,
-    nextRetryAt: nowIso()
-  });
-
   return { replayId };
-}
-
-export async function processReplayQueue(db: Db): Promise<number> {
-  const queuedItems = await getQueuedReplayItems(db, 10);
-  let processed = 0;
-
-  for (const item of queuedItems) {
-    try {
-      const event = await getWebhookEventById(db, item.eventId);
-      const endpoint = await getWebhookEndpointById(db, item.endpointId);
-
-      if (!event || !endpoint) {
-        await updateReplayQueueItem(db, item.id, {
-          status: "failed",
-          errorMessage: "Event or endpoint not found",
-          processedAt: nowIso()
-        });
-        continue;
-      }
-
-      const result = await processWebhookDelivery(db, {
-        eventId: item.eventId,
-        endpointId: item.endpointId,
-        url: endpoint.url,
-        secret: endpoint.secret || undefined,
-        headers: endpoint.headers ? JSON.parse(endpoint.headers) : undefined,
-        timeout: endpoint.timeout
-      });
-
-      await updateReplayQueueItem(db, item.id, {
-        status: result.success ? "completed" : "failed",
-        attempts: item.attempts + 1,
-        processedAt: result.success ? nowIso() : null,
-        errorMessage: result.success ? null : "Delivery failed"
-      });
-
-      processed++;
-    } catch (error) {
-      await updateReplayQueueItem(db, item.id, {
-        status: "failed",
-        attempts: item.attempts + 1,
-        errorMessage: error instanceof Error ? error.message : "Unknown error",
-        processedAt: nowIso()
-      });
-    }
-  }
-
-  return processed;
 }

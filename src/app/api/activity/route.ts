@@ -1,21 +1,19 @@
-import { NextRequest } from "next/server";
-import { json } from "@/lib/http/api-response";
+﻿import { json } from "@/lib/http/api-response";
 import { applySecurityHeaders } from "@/lib/security/headers";
-
-const IS_MOCK_MODE = !process.env.DATABASE_URL;
+import { getDb } from "@/db/client";
 
 export async function GET() {
   try {
-    if (IS_MOCK_MODE) {
-      const mockActivities = [
-        { id: "a1", action: "created contract", resource: "Payment API", user: "admin", timestamp: new Date().toISOString() },
-        { id: "a2", action: "updated webhook", resource: "Slack Notifications", user: "admin", timestamp: new Date(Date.now() - 3600000).toISOString() },
-        { id: "a3", action: "detected breaking change", resource: "Users API", user: "system", timestamp: new Date(Date.now() - 7200000).toISOString() }
-      ];
-      return applySecurityHeaders(json({ activities: mockActivities }));
-    }
-    return applySecurityHeaders(json({ activities: [] }));
+    const db = await getDb();
+    
+    // استعلام آخر النشاطات من audit_logs أو webhook_events
+    const res = await db.query(
+      "SELECT id, action, resource, actor_email as user, created_at as timestamp FROM audit_logs ORDER BY created_at DESC LIMIT 20;"
+    ).catch(() => ({ rows: [] }));
+
+    return applySecurityHeaders(json({ activities: res.rows }));
   } catch (err: any) {
+    console.error("Activity fetch error:", err);
     return applySecurityHeaders(json({ activities: [] }));
   }
 }

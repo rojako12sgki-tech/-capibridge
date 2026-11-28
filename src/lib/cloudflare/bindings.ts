@@ -1,7 +1,7 @@
-import type { Env } from "@/types/env";
+﻿import type { Env } from "@/types/env";
 
 export function getCloudflareBindings(context: any): Env {
-  const env = context.env as any;
+  const env = context?.env ?? context ?? {};
 
   return {
     DATABASE: env.DATABASE,
@@ -11,6 +11,6 @@ export function getCloudflareBindings(context: any): Env {
     BASE_URL: env.BASE_URL || "http://localhost:3000",
     RESEND_API_KEY: env.RESEND_API_KEY || "",
     SESSION_SECRET: env.SESSION_SECRET || "",
-    CSRF_SECRET: env.CSRF_SECRET || ""
+    CSRF_SECRET: env.CSRF_SECRET || "",
   };
 }

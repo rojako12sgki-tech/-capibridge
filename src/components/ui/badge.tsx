@@ -1,31 +1,36 @@
-import * as React from "react";
+﻿import React from "react";
+import { cn } from "@/lib/utils";
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "default" | "primary" | "secondary" | "success" | "warning" | "danger";
+interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: "default" | "success" | "outline";
+  pulsing?: boolean;
 }
 
-const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ className = "", variant = "default", ...props }, ref) => {
-    const variants = {
-      default: "border border-slate-700 bg-slate-800 text-slate-200",
-      primary: "border-blue-500/30 bg-blue-500/20 text-blue-400",
-      secondary: "border-slate-700 bg-slate-700/30 text-slate-300",
-      success: "border-green-500/30 bg-green-500/20 text-green-400",
-      warning: "border-yellow-500/30 bg-yellow-500/20 text-yellow-400",
-      danger: "border-red-500/30 bg-red-500/20 text-red-400"
-    };
-
-    return (
-      <span
-        ref={ref}
-        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${variants[variant]} ${className}`}
-        {...props}
-      />
-    );
-  }
-);
-
-Badge.displayName = "Badge";
-
-export { Badge };
+export function Badge({
+  className,
+  variant = "default",
+  pulsing = false,
+  children,
+  ...props
+}: BadgeProps) {
+  return (
+    <div
+      className={cn(
+        "inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full transition-all duration-300",
+        variant === "default" && "bg-blue-500/10 text-blue-500 border border-blue-500/20",
+        variant === "success" && "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20",
+        variant === "outline" && "border border-neutral-700 text-neutral-300 bg-neutral-900/40 backdrop-blur-sm",
+        className
+      )}
+      {...props}
+    >
+      {pulsing && (
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+        </span>
+      )}
+      {children}
+    </div>
+  );
+}

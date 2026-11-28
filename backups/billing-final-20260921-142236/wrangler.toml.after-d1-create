@@ -1,0 +1,57 @@
+﻿name = "capibridge"
+main = ".open-next/worker.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[dev]
+port = 3000
+
+[[d1_databases]]
+binding = "DATABASE"
+database_name = "capibridge-production-db"
+database_id = "28acfbb9-5561-428c-9ff3-be9e1a252f85"
+migrations_dir = "drizzle/production-migrations"
+preview_database_id = "local-capibridge-db"
+
+[vars]
+NODE_ENV = "development"
+BASE_URL = "http://localhost:3000"
+PAYMENT_PROVIDER = "cloudpaya"
+PAYMENT_CURRENCY = "USDT"
+PAYMENT_NETWORK = "usdt_bsc"
+
+[env.staging]
+name = "capibridge-staging"
+
+[env.staging.vars]
+NODE_ENV = "staging"
+BASE_URL = "https://staging.capibridge.fyi"
+PAYMENT_PROVIDER = "cloudpaya"
+PAYMENT_CURRENCY = "USDT"
+PAYMENT_NETWORK = "usdt_bsc"
+
+[[env.staging.d1_databases]]
+binding = "DATABASE"
+database_name = "capibridge-staging-db"
+database_id = "REPLACE_WITH_STAGING_DATABASE_ID"
+migrations_dir = "drizzle/production-migrations"
+
+[env.production]
+name = "capibridge"
+
+[env.production.vars]
+NODE_ENV = "production"
+BASE_URL = "https://capibridge.fyi"
+PAYMENT_PROVIDER = "cloudpaya"
+PAYMENT_CURRENCY = "USDT"
+PAYMENT_NETWORK = "usdt_bsc"
+
+[[env.production.d1_databases]]
+binding = "DATABASE"
+database_name = "capibridge-production-db"
+database_id = "28acfbb9-5561-428c-9ff3-be9e1a252f85"
+migrations_dir = "drizzle/production-migrations"

@@ -1,3 +1,4 @@
+﻿import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest } from "next/server";
 import { forgotPassword } from "@/features/auth/service";
 import { json, error } from "@/lib/http/api-response";
@@ -6,37 +7,42 @@ import { validateCsrfToken } from "@/lib/security/csrf";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { applySecurityHeaders } from "@/lib/security/headers";
 import { createDb } from "@/db/client";
-import type { Env } from "@/types/env";
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  const rateKey = `forgot:${ip ?? "unknown"}`;
-  const rate = checkRateLimit(rateKey);
+  const rate = checkRateLimit(`forgot:${ip ?? "unknown"}`);
+
   if (!rate.allowed) {
-    return applySecurityHeaders(error("Too many requests.", 429));
+    return applySecurityHeaders(error("Too many requests. Please wait a few moments.", 429));
   }
 
-  const csrfValid = await validateCsrfToken(request);
-  if (!csrfValid) {
+  if (!(await validateCsrfToken(request))) {
     return applySecurityHeaders(error("Invalid CSRF token", 403));
   }
 
   try {
-    const body = await request.json() as Record<string, unknown>;
-    const email = body.email as string | undefined;
+    const body = (await request.json()) as Record<string, unknown>;
+    const email = typeof body.email === "string" ? body.email.trim() : "";
 
     if (!email) {
-      return applySecurityHeaders(error("Invalid input", 400));
+      return applySecurityHeaders(error("Please provide a valid email address.", 400));
     }
 
-    const env = (request as any).env as Env;
+    const { env } = await getCloudflareContext({ async: true });
     const db = createDb(env);
-    const baseUrl = env.BASE_URL;
 
-    await forgotPassword(db, { email, baseUrl });
-    return applySecurityHeaders(json({ ok: true }, 200));
-  } catch (e) {
-    const message = e instanceof Error ? e.message : "Request failed";
-    return applySecurityHeaders(error(message, 400));
+    await forgotPassword(db, env, {
+      email,
+      baseUrl: env.BASE_URL || "https://capibridge.fyi"
+    });
+
+    return applySecurityHeaders(
+      json({ ok: true, message: "If an account exists with that email, a password reset link has been dispatched." }, 200)
+    );
+  } catch (cause: any) {
+    console.error("Forgot-password delivery failure:", cause);
+    return applySecurityHeaders(
+      error(cause?.message || "Failed to dispatch reset email. Please contact support.", 500)
+    );
   }
 }

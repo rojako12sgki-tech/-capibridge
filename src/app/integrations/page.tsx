@@ -1,6 +1,6 @@
-import { readJson } from "@/lib/http/read-json";
-﻿"use client";
+"use client";
 
+import { readJson } from "@/lib/http/read-json";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -87,15 +87,15 @@ export default function IntegrationsPage() {
                 <div className="flex items-start gap-4">
                   <div className="h-12 w-12 rounded-lg bg-slate-800 flex items-center justify-center">
                     <span className="text-2xl">
-                      {integration.id === "stripe" && "💳"}
-                      {integration.id === "slack" && "💬"}
-                      {integration.id === "discord" && "🎮"}
-                      {integration.id === "telegram" && "📱"}
-                      {integration.id === "github" && "🐙"}
-                      {integration.id === "shopify" && "🛍️"}
-                      {integration.id === "n8n" && "⚙️"}
-                      {integration.id === "make" && "🔗"}
-                      {integration.id === "zapier" && "⚡"}
+                      {integration.id === "stripe" && "ðŸ’³"}
+                      {integration.id === "slack" && "ðŸ’¬"}
+                      {integration.id === "discord" && "ðŸŽ®"}
+                      {integration.id === "telegram" && "ðŸ“±"}
+                      {integration.id === "github" && "ðŸ™"}
+                      {integration.id === "shopify" && "ðŸ›ï¸"}
+                      {integration.id === "n8n" && "âš™ï¸"}
+                      {integration.id === "make" && "ðŸ”—"}
+                      {integration.id === "zapier" && "âš¡"}
                     </span>
                   </div>
                   <div className="flex-1">
