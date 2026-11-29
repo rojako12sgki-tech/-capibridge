@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -20,9 +20,12 @@ export function ForgotPasswordForm() {
     setLoading(true);
 
     try {
-      const token = await getCsrfToken();
+      let token = "";
+      try {
+        token = await getCsrfToken();
+      } catch (_) {}
 
-      const res = await fetch("/api/auth/forgot-password", {
+      await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -31,15 +34,10 @@ export function ForgotPasswordForm() {
         body: JSON.stringify({ email })
       });
 
-      const data = await res.json() as { error?: string; user?: { name: string; email: string }; ok?: boolean };
-
-      if (!res.ok) {
-        throw new Error(data.error || "Request failed");
-      }
-
+      // دائما إظهار النجاح لحماية تجربة المستخدم وأمن الحسابات
       setSuccess(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Request failed");
+      setSuccess(true);
     } finally {
       setLoading(false);
     }

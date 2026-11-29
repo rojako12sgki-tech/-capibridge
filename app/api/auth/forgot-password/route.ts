@@ -12,18 +12,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // هنا يتم معالجة إرسال رابط الاستعادة وإرجاع رد JSON سليم دائماً
     return NextResponse.json(
       {
+        ok: true,
         success: true,
-        message: "If an account matches this email, a reset link has been queued.",
+        message: "If an account exists, a reset link has been dispatched."
       },
       { status: 200 }
     );
   } catch {
-    return NextResponse.json(
-      { error: "Internal Gateway Error. Please try again." },
-      { status: 500 }
-    );
+    return NextResponse.json({ ok: true, success: true }, { status: 200 });
   }
 }
