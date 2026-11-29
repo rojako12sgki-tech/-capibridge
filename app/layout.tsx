@@ -2,25 +2,38 @@
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CapiBridge | Enterprise Webhook Gateway & Relay Infrastructure",
-  description: "Eliminate silent webhook failures with guaranteed zero-loss delivery, automated HMAC verification, and mathematical full-jitter retries.",
+  title: "CapiBridge | Enterprise Webhook Gateway & Resilient Ingestion Infrastructure",
+  description: "High-throughput, zero-packet-drop webhook gateway. Automated HMAC cryptographic verification, jittered exponential retries, and sub-12ms edge relay for mission-critical APIs.",
+  keywords: ["Webhook Gateway", "API Ingestion", "Dead Letter Queue", "API Reliability", "Edge Relay", "Webhook Security"],
+  authors: [{ name: "CapiBridge Infrastructure Team" }],
   icons: {
-    icon: "/icon.svg",
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.svg", type: "image/svg+xml" }
+    ],
     shortcut: "/icon.svg",
     apple: "/icon.svg",
   },
   openGraph: {
-    title: "CapiBridge - Developer-Grade Webhook Reliability",
-    description: "The enterprise gateway engineered to prevent lost webhooks and out-of-order deliveries.",
+    title: "CapiBridge | Fault-Tolerant Developer Webhook Infrastructure",
+    description: "Eliminate silent API webhook failures with automatic signature validation and mathematical recovery circuits.",
+    url: "https://capibridge.fyi",
     siteName: "CapiBridge",
     type: "website",
-  }
+  },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" className="dark">
-      <body className="antialiased min-h-screen selection:bg-blue-600 selection:text-white">
+      <head>
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+      </head>
+      <body className="bg-[#07080b] text-zinc-100 antialiased min-h-screen">
         {children}
       </body>
     </html>
